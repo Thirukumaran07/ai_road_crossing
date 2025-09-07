@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Pedestrian Road Crossing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        function sendCommand(mode) {
+            fetch('/command', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({mode: mode})
+            }).then(res => res.json()).then(data => {
+                document.getElementById("mode").innerText = data.mode + " Mode";
+                updateSignal(data.traffic_signal);
+            });
+        }
+
+        function updateSignal(signal) {
+            const el = document.getElementById("traffic_signal");
+            el.innerText = signal;
+            el.className = "signal " + signal;
+            
+            // Update signal indicator
+            document.querySelectorAll('.signal-light').forEach(light => {
+                light.classList.remove('active');
+            });
+            document.querySelector(`.signal-light.${signal.toLowerCase()}`).classList.add('active');
+        }
+
+        function updateCounts() {
+            fetch("/counts")
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("people_count").innerText = data.people_count;
+                    document.getElementById("vehicle_count").innerText = data.vehicle_count;
+                    updateSignal(data.traffic_signal);
+                    document.getElementById("warning").innerText = "";
+                })
+                .catch(() => {
+                    document.getElementById("warning").innerText =
+                        "⚠️ Cannot fetch counts (Arduino or Cameras may be disconnected).";
+                });
+        }
+        setInterval(updateCounts, 2000);
+        
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSignal("{{ mode }}");
+        });
+    </script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI-Based Pedestrian Road Crossing Systems</h1>
+            <div class="status-bar">
+                {% if not arduino_status %}
+                    <div class="status-warning"><i class="fas fa-exclamation-triangle"></i> Arduino Not Connected</div>
+                {% endif %}
+                {% if not cam_people %}
+                    <div class="status-warning"><i class="fas fa-exclamation-triangle"></i> People Camera Offline</div>
+                {% endif %}
+                {% if not cam_vehicle %}
+                    <div class="status-warning"><i class="fas fa-exclamation-triangle"></i> Vehicle Camera Offline</div>
+                {% endif %}
+            </div>
+        </header>
+
+        <main>
+            <section class="control-panel">
+                <div class="panel-header">
+                    <h2>System Control</h2>
+                    <div class="current-mode" id="mode">{{ mode }} Mode</div>
+                </div>
+                
+                <div class="control-buttons">
+                    <button class="btn-auto" onclick="sendCommand('AUTO')">
+                        <i class="fas fa-robot"></i> AUTO MODE
+                    </button>
+                    <button class="btn-red" onclick="sendCommand('RED')">
+                        <i class="fas fa-ban"></i> FORCE RED
+                    </button>
+                    <button class="btn-yellow" onclick="sendCommand('YELLOW')">
+                        <i class="fas fa-exclamation"></i> FORCE YELLOW
+                    </button>
+                    <button class="btn-green" onclick="sendCommand('GREEN')">
+                        <i class="fas fa-walking"></i> FORCE GREEN
+                    </button>
+                    
+                </div>
+            </section>
+
+            <section class="traffic-section">
+                <h2><i class="fas fa-traffic-light"></i> Current Traffic Signal</h2>
+                <div class="signal-visual">
+                    <div class="signal-box">
+                        <div class="signal-light red"></div>
+                        <div class="signal-light yellow"></div>
+                        <div class="signal-light green"></div>
+                    </div>
+                    <div id="traffic_signal" class="signal {{ mode }}">{{ mode }}</div>
+                </div>
+            </section>
+
+            <div class="camera-container">
+                <div class="camera-card">
+                    <h2><i class="fas fa-user-friends"></i> People Detection</h2>
+                    <div class="video-feed">
+                        <img src="{{ url_for('video_feed', cam_id='people') }}" alt="People Camera Feed">
+                    </div>
+                    <div class="count-display">
+                        <i class="fas fa-users"></i>
+                        <span class="count-label">Detected People:</span>
+                        <span id="people_count" class="count-value">0</span>
+                    </div>
+                </div>
+
+                <div class="camera-card">
+                    <h2><i class="fas fa-car"></i> Vehicle Detection</h2>
+                    <div class="video-feed">
+                        <img src="{{ url_for('video_feed', cam_id='vehicle') }}" alt="Vehicle Camera Feed">
+                    </div>
+                    <div class="count-display">
+                        <i class="fas fa-traffic-cone"></i>
+                        <span class="count-label">Detected Vehicles:</span>
+                        <span id="vehicle_count" class="count-value">0</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div id="warning" class="warning-message"></div>
+    </div>
+</body>
+</html>
