@@ -21,7 +21,7 @@ traffic_signal = "RED"  # default signal
 # Initialize cameras
 detectors = {
     "people": PeopleDetector(0),   # Laptop camera
-    "vehicle": VehicleDetector(0)  # External webcam (use 1 instead of 0 if needed)
+    "vehicle": VehicleDetector(1)  # External webcam (use 1 instead of 0 if needed)
 }
 
 # Frame generator for streaming
@@ -104,7 +104,7 @@ def command():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--port", type=int, default=5000)
+    parser.add_argument("--port", type=int, default=5001)
     args = parser.parse_args()
 
     try:
