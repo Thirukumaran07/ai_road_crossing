@@ -20,8 +20,8 @@ traffic_signal = "RED"  # default signal
 
 # Initialize cameras
 detectors = {
-    "people": PeopleDetector(0),   # Laptop camera
-    "vehicle": VehicleDetector(1)  # External webcam (use 1 instead of 0 if needed)
+    "people": PeopleDetector(1),   # Laptop camera
+    "vehicle": VehicleDetector(0)  # External webcam (use 1 instead of 0 if needed)
 }
 
 # Frame generator for streaming
