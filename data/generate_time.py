@@ -2,10 +2,6 @@ import time
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.pipeline import Pipeline
-
-# ---------------------------------------------------------------
-# 1. Train priority model (synthetic data)
-# ---------------------------------------------------------------
 np.random.seed(42)
 N = 1000
 vehicles = np.random.randint(0, 60, N)
@@ -28,9 +24,6 @@ priority_model.fit(np.c_[vehicles, people], priority)
 print("\n--- Smart Crosswalk Controller with Dual Timers ---")
 print("Press Ctrl+C to stop.\n")
 
-# ---------------------------------------------------------------
-# 2. Real-time loop
-# ---------------------------------------------------------------
 while True:
     try:
         v = int(input("Current vehicle count: "))
@@ -55,7 +48,6 @@ while True:
             veh_dur       = 10
             walk_dur      = 0
 
-        # Pick the loop duration = max of both timers so both can count down
         loop_dur = max(veh_dur, walk_dur)
 
         print(f"\nPriority: {pred.upper()}")
@@ -63,7 +55,6 @@ while True:
         print(f"Walk Signal    : {walk_light}  ({walk_dur}s)")
         print("-" * 55)
 
-        # Countdown showing BOTH clocks
         for sec in range(loop_dur, 0, -1):
             v_rem = max(0, veh_dur - (loop_dur - sec))
             w_rem = max(0, walk_dur - (loop_dur - sec))
